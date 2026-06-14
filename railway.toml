@@ -1,0 +1,11 @@
+[project]
+name = "dao_simulator_private"
+
+[[services]]
+name = "dao_simulator_private"
+buildCommand = "npm run build"
+startCommand = "npm run start"
+
+[[services]]
+name = "analytics-cron-job"
+cronSchedule = "0 8 * * *"

@@ -12,27 +12,39 @@ const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 function buildContentSecurityPolicy(nonce: string): string {
-  const isDevelopment = process.env.NODE_ENV !== 'production';
+  // Relaxed for modern Web3, Framer Motion, React Three Fiber, and Vercel Live
   const scriptSrc = [
     "'self'",
-    `'nonce-${nonce}'`,
-    isDevelopment ? "'unsafe-eval'" : null,
-  ].filter(Boolean).join(' ');
+    "'unsafe-inline'",
+    "'unsafe-eval'",
+    "https://vercel.live",
+    "https://*.vercel-scripts.com"
+  ].join(' ');
+
+  const connectSrc = [
+    "'self'",
+    "https://*",
+    "wss://*",
+    "ws://*",
+    "http://localhost:*",
+    "http://127.0.0.1:*"
+  ].join(' ');
 
   return [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
+    "frame-src 'self' https://vercel.live",
     "form-action 'self'",
-    "img-src 'self' data: blob:",
-    "font-src 'self' data:",
-    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://*",
+    "font-src 'self' data: https://*",
+    "style-src 'self' 'unsafe-inline' https://*",
     `script-src ${scriptSrc}`,
-    "connect-src 'self' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*",
+    `connect-src ${connectSrc}`,
     "worker-src 'self' blob:",
     "child-src 'self' blob:",
-    "media-src 'self' blob: data:",
+    "media-src 'self' blob: data: https://*",
     "manifest-src 'self'",
     "upgrade-insecure-requests",
   ].join('; ');
